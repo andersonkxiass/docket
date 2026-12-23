@@ -1,5 +1,8 @@
 # docket
 
+> **Preview.** Early and changing: the config, rule format and CLI may break between 0.x versions.
+> Not on npm yet; run it from a clone (Node 22.18+). Feedback and issues are welcome.
+
 Keeps issue-tracker tickets in step with [tether](https://github.com/andersonkxiass/tether)
 findings. One ticket per rule that fails in a repo, and one per rule whose review is overdue. Each
 ticket is assigned to the rule's owner through the context repo's team file, updated while the
@@ -67,3 +70,9 @@ failed).
 
 Node 22.18 or later runs the TypeScript sources directly. `npm test` runs the core and the GitHub
 adapter against a fake `gh`; `npm run typecheck`.
+
+## Related
+
+- [tether](https://github.com/andersonkxiass/tether): rules tied to deterministic verifiers, proven by fixtures and mutants.
+- [splice](https://github.com/andersonkxiass/splice): proposes mutants for untested rules with Claude; tether judges each one.
+- docket (this repo): keeps issue-tracker tickets in step with tether findings.
