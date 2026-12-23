@@ -1,0 +1,24 @@
+{
+  "name": "docket",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Keeps issue-tracker tickets in step with tether findings: one ticket per violation or overdue review, assigned through the team file, closed when the rule passes again.",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "docket": "dist/cli.js"
+  },
+  "scripts": {
+    "docket": "node src/cli.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/**/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  },
+  "license": "MIT"
+}
