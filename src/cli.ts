@@ -3,7 +3,7 @@ import { realpathSync } from "node:fs";
 import { basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { desiredState, plan, type Action } from "./core.ts";
+import { desiredState, judged, plan, type Action, type Judged } from "./core.ts";
 import { Tether } from "./tether.ts";
 import { GitHubTracker } from "./trackers/github.ts";
 import { apply, type Tracker } from "./trackers/tracker.ts";
@@ -74,18 +74,20 @@ export async function main(argv: string[]): Promise<number> {
     const context = values.context ?? basename(rules.root);
     const { desired, settled } = desiredState({ context, tracker: tracker.name, rules, check, lint });
     const actions = plan(context, desired, settled, await tracker.list());
+    const verdicts = judged(check);
 
     if (command === "plan") {
-      if (values.json) console.log(JSON.stringify({ context, tracker: tracker.name, target: values.target, actions }, null, 2));
-      else console.log(describe(context, values.target, actions));
+      if (values.json) console.log(JSON.stringify({ context, tracker: tracker.name, target: values.target, actions, judged: verdicts }, null, 2));
+      else console.log(`${describe(context, values.target, actions)}\n\n${describeJudged(verdicts)}`);
       return EXIT.ok;
     }
     const results = await apply(tracker, actions);
     const failed = results.filter((r) => r.error);
-    if (values.json) console.log(JSON.stringify({ context, tracker: tracker.name, target: values.target, results }, null, 2));
+    if (values.json) console.log(JSON.stringify({ context, tracker: tracker.name, target: values.target, results, judged: verdicts }, null, 2));
     else {
       for (const r of results) console.log(`${r.error ? "FAIL" : "done"} ${line(r.action)}${r.url ? `  ${r.url}` : ""}${r.error ? `\n     ${r.error}` : ""}`);
       if (results.length === 0) console.log("nothing to change");
+      console.log(`\n${describeJudged(verdicts)}`);
     }
     return failed.length ? EXIT.error : EXIT.ok;
   } catch (error) {
@@ -111,6 +113,17 @@ function line(a: Action): string {
 function describe(context: string, target: string, actions: Action[]): string {
   if (actions.length === 0) return `${context} → ${target}: nothing to change`;
   return [`${context} → ${target}: ${actions.length} change(s)`, ...actions.map((a) => `  ${line(a)}`)].join("\n");
+}
+
+function describeJudged(j: Judged): string {
+  const counts = [
+    `${j.passed} passed`,
+    ...(j.vacuous ? [`${j.vacuous} had nothing to check`] : []),
+    `${j.failed} failed`,
+    ...(j.manual ? [`${j.manual} need(s) a person`] : []),
+    `${j.notJudged.length} not judged`,
+  ];
+  return [`rules: ${counts.join(", ")}`, ...j.notJudged.map((n) => `  not judged  ${n.rule} (${n.repo}) ${n.outcome}: ${n.reason}`)].join("\n");
 }
 
 const entry = process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));

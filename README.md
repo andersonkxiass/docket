@@ -33,6 +33,9 @@ shows up as findings and would become tickets.
 - **Closing**: only when this run proved the rule passes (`pass` or `vacuous`) or the review is no
   longer overdue. A rule that was skipped, unavailable or errored proves nothing, so its ticket is
   left as it is. Tickets of a rule that was deleted are left too; close them by hand.
+- **Rules without a verdict**: `plan` and `apply` end with how many rules passed and failed, and list
+  each rule that was skipped, unavailable or errored, with the reason. "Nothing to change" does not
+  mean those rules pass.
 - **People's edits win**: docket owns only the part of the body between its markers
   (`<!-- docket:begin key=… -->` … `<!-- docket:end -->`) and its label. It never changes a title,
   and only adds an assignee to a ticket that has none.

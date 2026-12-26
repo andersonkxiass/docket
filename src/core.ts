@@ -124,6 +124,33 @@ export function desiredState(inputs: Inputs): { desired: DesiredTicket[]; settle
   return { desired, settled };
 }
 
+export interface Judged {
+  passed: number;
+  /** Passed because there was nothing to look at. */
+  vacuous: number;
+  failed: number;
+  /** Rules only a person can check. */
+  manual: number;
+  /** Rules that gave no verdict here, so "no tickets" says nothing about them. */
+  notJudged: Array<{ rule: string; repo: string; outcome: string; reason: string }>;
+}
+
+/** What the run knows about each rule and repo, so a rule that could not run is never read as a pass. */
+export function judged(check: CheckReport): Judged {
+  const result: Judged = { passed: 0, vacuous: 0, failed: 0, manual: 0, notJudged: [] };
+  for (const { rule, repo, outcome, detail } of check.items) {
+    if (outcome === "pass") result.passed++;
+    else if (outcome === "vacuous") result.vacuous++;
+    else if (outcome === "violation") result.failed++;
+    else if (outcome === "manual") result.manual++;
+    else {
+      const first = detail.split("\n").map((l) => l.trim()).find(Boolean) ?? "no detail";
+      result.notJudged.push({ rule, repo, outcome, reason: first.length > 200 ? `${first.slice(0, 200)}...` : first });
+    }
+  }
+  return result;
+}
+
 function ruleLines(rule: TetherRule | undefined, contextCommit: string | undefined): string[] {
   if (!rule) return [];
   return [`Rule: \`${rule.file}\`${contextCommit ? ` (context \`${contextCommit}\`)` : ""} · owner: \`${rule.owner}\``];

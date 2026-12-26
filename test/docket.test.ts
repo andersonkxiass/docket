@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { desiredState, keyOf, managedOf, plan, withManaged, type Ticket } from "../src/core.ts";
+import { desiredState, judged, keyOf, managedOf, plan, withManaged, type Ticket } from "../src/core.ts";
 import type { CheckReport, LintReport, RulesReport } from "../src/tether.ts";
 import { GitHubTracker, type Runner } from "../src/trackers/github.ts";
 
@@ -36,6 +36,19 @@ describe("desiredState", () => {
     const { desired, settled } = desiredState(inputs({ "R-1": "skipped", "R-2": "unavailable", "R-3": "error" }));
     assert.deepEqual(desired, []);
     for (const id of ["R-1", "R-2", "R-3"]) assert.ok(!settled.has(`ctx:${id}:app`));
+  });
+
+  test("rules that gave no verdict are listed with the reason, apart from passes and manual rules", () => {
+    const report = check({ "R-1": "pass", "R-2": "vacuous", "R-3": "violation", "R-4": "manual", "R-5": "skipped", "R-6": "unavailable", "R-7": "error" });
+    report.items[4]!.detail = "\nrepo path not found: ../x\nmore";
+    report.items[5]!.detail = "";
+    const { notJudged, ...counts } = judged(report);
+    assert.deepEqual(counts, { passed: 1, vacuous: 1, failed: 1, manual: 1 });
+    assert.deepEqual(notJudged.map((n) => [n.rule, n.outcome, n.reason]), [
+      ["R-5", "skipped", "repo path not found: ../x"],
+      ["R-6", "unavailable", "no detail"],
+      ["R-7", "error", "R-7 detail"],
+    ]);
   });
 
   test("an overdue review is a ticket; a rule not overdue settles its review key", () => {
