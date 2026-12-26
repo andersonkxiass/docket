@@ -46,7 +46,8 @@ body (and add assignees), reopen, close. Everything else lives in the tracker-ne
 |---|---|---|
 | `github` | `owner/repo` | the `gh` CLI (`gh auth login`, or `GH_TOKEN` in CI) |
 
-Jira, ClickUp, Linear and GitLab fit the same interface; none is written yet.
+There is no adapter for Jira, ClickUp, Linear or GitLab yet. What has to be settled first is in the
+[roadmap](ROADMAP.md).
 
 ## Team file
 
