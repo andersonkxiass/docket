@@ -8,9 +8,10 @@ import { Tether } from "./tether.ts";
 import { GitHubTracker } from "./trackers/github.ts";
 import { apply, type Tracker } from "./trackers/tracker.ts";
 
+const VERSION = "0.1.0";
 const EXIT = { ok: 0, usage: 2, error: 3 } as const;
 
-const HELP = `docket 0.1.0: keep issue-tracker tickets in step with tether findings
+const HELP = `docket ${VERSION}: keep issue-tracker tickets in step with tether findings
 
 Usage: docket <plan|apply> --tracker github --target <owner/repo> [options]
 
@@ -29,6 +30,8 @@ Options:
   --tether <command>     how to run tether (default: $TETHER or "tether")
   --context <name>       names this context in ticket keys (default: the context folder's name)
   --json                 machine-readable output
+  -h, --help             show this help
+  -v, --version          show the version
 `;
 
 export async function main(argv: string[]): Promise<number> {
@@ -46,6 +49,7 @@ export async function main(argv: string[]): Promise<number> {
         context: { type: "string" },
         json: { type: "boolean", default: false },
         help: { type: "boolean", short: "h", default: false },
+        version: { type: "boolean", short: "v", default: false },
       },
     });
   } catch (error) {
@@ -54,6 +58,10 @@ export async function main(argv: string[]): Promise<number> {
   }
   const { values, positionals } = parsed;
   const command = positionals[0];
+  if (values.version) {
+    console.log(VERSION);
+    return EXIT.ok;
+  }
   if (values.help || !command) {
     process.stdout.write(HELP);
     return values.help ? EXIT.ok : EXIT.usage;

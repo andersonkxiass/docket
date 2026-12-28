@@ -1,24 +1,45 @@
 {
-  "name": "docket",
+  "name": "@andersonk/docket",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "description": "Keeps issue-tracker tickets in step with tether findings: one ticket per violation or overdue review, assigned through the team file, closed when the rule passes again.",
+  "keywords": [
+    "tether",
+    "issue-tracker",
+    "github-issues",
+    "rules",
+    "guardrails",
+    "reconciler",
+    "cli"
+  ],
+  "homepage": "https://github.com/andersonkxiass/docket#readme",
+  "bugs": "https://github.com/andersonkxiass/docket/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/andersonkxiass/docket.git"
+  },
   "engines": {
     "node": ">=22.18"
   },
   "bin": {
     "docket": "dist/cli.js"
   },
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "docket": "node src/cli.ts",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "test": "node --test \"test/**/*.test.ts\""
+    "test": "node --test \"test/**/*.test.ts\"",
+    "prepack": "npm run build"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
     "typescript": "^7.1.2"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  }
 }

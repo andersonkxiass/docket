@@ -1,7 +1,7 @@
 # docket
 
 > **Preview.** Early and changing: the config, rule format and CLI may break between 0.x versions.
-> Not on npm yet; run it from a clone (Node 22.18+). Feedback and issues are welcome.
+> Feedback and issues are welcome.
 
 Keeps issue-tracker tickets in step with [tether](https://github.com/andersonkxiass/tether)
 findings. One ticket per rule that fails in a repo, and one per rule whose review is overdue. Each
@@ -11,6 +11,12 @@ finding changes, and closed when the rule passes again.
 docket is a reconciler, not an event pipe: each run computes the tickets that should be open now,
 compares them with what the tracker has, and applies only the difference. `docket plan` shows that
 difference and writes nothing.
+
+docket runs tether, so install both (Node 22.18+):
+
+```sh
+npm install -g @andersonk/tether @andersonk/docket     # the commands are `tether` and `docket`
+```
 
 ```sh
 docket plan  --tracker github --target my-org/context-repo     # what would change
